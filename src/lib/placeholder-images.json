@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "map-placeholder",
+      "description": "A placeholder image of a map showing a bus route.",
+      "imageUrl": "https://images.unsplash.com/photo-1532154066703-3973764c81fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtYXAlMjByb3V0ZXxlbnwwfHx8fDE3NjYzMjkwOTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "map route"
+    }
+  ]
 }
