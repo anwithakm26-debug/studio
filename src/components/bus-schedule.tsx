@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { busSchedule, type BusRoute } from "@/lib/data";
-import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { busSchedule } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -10,79 +9,87 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Bus, Search, Clock } from "lucide-react";
+import { Bus, Clock, ArrowRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 export function BusSchedule() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedDestination, setSelectedDestination] = useState<string>("");
 
-  const filteredSchedule = useMemo(() => {
-    if (!searchTerm) {
-      return busSchedule;
-    }
-    return busSchedule
-      .map((route) => {
-        const lowerCaseSearch = searchTerm.toLowerCase();
-        // Check if destination matches
-        if (route.destination.toLowerCase().includes(lowerCaseSearch)) {
-          return route;
-        }
-
-        // Check if any time matches
-        const matchingTimes = route.times.filter(t => t.time.includes(lowerCaseSearch));
-        if (matchingTimes.length > 0) {
-          return { ...route, times: matchingTimes };
-        }
-        
-        return null;
-      })
-      .filter((route): route is BusRoute => route !== null);
-  }, [searchTerm]);
+  const destinations = busSchedule.map((route) => route.destination);
+  const selectedRoute = busSchedule.find(
+    (route) => route.destination === selectedDestination
+  );
 
   return (
     <Card className="mt-6">
       <CardHeader>
-        <CardTitle>Bus Timetable</CardTitle>
+        <CardTitle>Find Your Bus</CardTitle>
         <CardDescription>
-          Find bus timings from Puttur Bus Stand.
+          Select your destination to see the bus schedule.
         </CardDescription>
-        <div className="relative mt-4">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Search destination or time..."
-            className="pl-8 w-full"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div className="flex flex-col sm:flex-row items-center gap-4 mt-4">
+          <div className="w-full sm:w-1/3">
+            <label htmlFor="from-puttur" className="text-sm font-medium text-muted-foreground">From</label>
+            <Input id="from-puttur" value="Puttur" disabled className="mt-1" />
+          </div>
+          <ArrowRight className="hidden sm:block text-muted-foreground shrink-0" />
+          <div className="w-full sm:w-2/3">
+            <label htmlFor="to-destination" className="text-sm font-medium text-muted-foreground">To</label>
+            <Select onValueChange={setSelectedDestination} value={selectedDestination}>
+              <SelectTrigger id="to-destination" className="w-full mt-1">
+                <SelectValue placeholder="Select a destination" />
+              </SelectTrigger>
+              <SelectContent>
+                {destinations.map((destination) => (
+                  <SelectItem key={destination} value={destination}>
+                    {destination}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
-        {filteredSchedule.length > 0 ? (
+        {selectedRoute ? (
           <div className="space-y-6">
-            {filteredSchedule.map((route) => (
-              <div key={route.destination} className="border-b pb-4 last:border-b-0">
-                <h3 className="text-lg font-semibold flex items-center gap-2 mb-3">
-                  <Bus className="w-5 h-5 text-primary" />
-                  {route.destination}
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                  {route.times.map((t, i) => (
-                    <div key={i} className="flex items-center gap-2 text-sm p-2 rounded-md bg-secondary/50">
-                        <Clock className="w-4 h-4 text-muted-foreground" />
-                        <div>
-                            <span className="font-mono">{t.time}</span>
-                            {t.notes && <p className="text-xs text-muted-foreground -mt-1">{t.notes}</p>}
-                        </div>
+            <div className="border-b pb-4 last:border-b-0">
+              <h3 className="text-lg font-semibold flex items-center gap-2 mb-3">
+                <Bus className="w-5 h-5 text-primary" />
+                Timings for {selectedRoute.destination}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {selectedRoute.times.map((t, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 text-sm p-2 rounded-md bg-secondary/50"
+                  >
+                    <Clock className="w-4 h-4 text-muted-foreground" />
+                    <div>
+                      <span className="font-mono">{t.time}</span>
+                      {t.notes && (
+                        <p className="text-xs text-muted-foreground -mt-1">
+                          {t.notes}
+                        </p>
+                      )}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         ) : (
           <div className="text-center py-10">
-            <p className="text-muted-foreground">No routes found for your search.</p>
+            <p className="text-muted-foreground">
+              Please select a destination to see the schedule.
+            </p>
           </div>
         )}
       </CardContent>
