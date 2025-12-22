@@ -1,5 +1,5 @@
 import { Header } from "@/components/header";
-import { RouteFinder } from "@/components/route-finder";
+import { BusSchedule } from "@/components/bus-schedule";
 
 export default function Home() {
   return (
@@ -13,7 +13,7 @@ export default function Home() {
           <p className="text-center text-muted-foreground mb-8">
             Your smart companion for navigating Puttur's bus network.
           </p>
-          <RouteFinder />
+          <BusSchedule />
         </div>
       </main>
     </>
