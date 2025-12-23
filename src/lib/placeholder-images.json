@@ -1,1 +1,9 @@
-{}
+{
+  "hero": {
+    "src": "https://picsum.photos/seed/travel/1200/800",
+    "width": 1200,
+    "height": 800,
+    "alt": "A person waiting for a bus.",
+    "hint": "boy waiting"
+  }
+}
