@@ -11,7 +11,7 @@ export function Header() {
             <Logo />
           </Link>
           <Image
-            src="https://i.imgur.com/2J4V6n4.png"
+            src="https://www.kbuses.in/assets/img/boy.png"
             alt="Cartoon boy with luggage"
             width={60}
             height={60}
