@@ -7,9 +7,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
-import { Bus, Clock, ArrowRight, Search } from "lucide-react";
+import { Bus, Clock, ArrowRight } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -19,37 +18,24 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button } from "./ui/button";
 
 export function BusSchedule() {
   const [selectedDestination, setSelectedDestination] = useState<string>("");
-  const [searchTerm, setSearchTerm] = useState("");
 
   const destinations = [
     ...new Set(busSchedule.map((route) => route.destination)),
   ].sort();
 
   const filteredSchedule = busSchedule.filter(
-    (route) =>
-      (!selectedDestination || route.destination === selectedDestination) &&
-      (searchTerm === "" ||
-        route.destination.toLowerCase().includes(searchTerm.toLowerCase()))
+    (route) => route.destination === selectedDestination
   );
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    // The filtering is already done by the state update
-  };
 
   return (
     <>
-      <Card className="mt-6 bg-card/90 backdrop-blur-sm">
+      <Card>
         <CardHeader>
           <CardTitle>Plan Your Trip</CardTitle>
-          <form
-            onSubmit={handleSearch}
-            className="flex flex-col sm:flex-row items-center gap-4 mt-4"
-          >
+          <div className="flex flex-col sm:flex-row items-center gap-4 mt-4">
             <div className="w-full sm:w-1/3">
               <label
                 htmlFor="from-puttur"
@@ -80,7 +66,6 @@ export function BusSchedule() {
                   <SelectValue placeholder="Select a destination" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Destinations</SelectItem>
                   {destinations.map((destination) => (
                     <SelectItem key={destination} value={destination}>
                       {destination}
@@ -89,7 +74,7 @@ export function BusSchedule() {
                 </SelectContent>
               </Select>
             </div>
-          </form>
+          </div>
         </CardHeader>
       </Card>
       {selectedDestination && filteredSchedule.length > 0 && (
