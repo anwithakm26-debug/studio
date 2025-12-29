@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Logo } from '@/components/icons';
 
 export function Header() {
@@ -10,13 +9,6 @@ export function Header() {
           <Link href="/">
             <Logo />
           </Link>
-          <Image
-            src="https://www.kbuses.in/assets/img/boy.png"
-            alt="Cartoon boy with luggage"
-            width={60}
-            height={60}
-            className="hidden sm:block"
-          />
         </div>
         {/* Can add nav items or theme switcher here later */}
       </div>
