@@ -21,16 +21,18 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useI18n } from "@/context/i18n";
 
 export function BusSchedule() {
-  const [selectedDestination, setSelectedDestination] = useState<string>("");
+  const [selectedDestinationKey, setSelectedDestinationKey] = useState<string>("");
   const { t } = useI18n();
 
   const destinations = [
-    ...new Set(busSchedule.map((route) => route.destination)),
-  ].sort();
+    ...new Map(busSchedule.map((item) => [item.destinationKey, item])).values(),
+  ].sort((a, b) => t(a.destinationKey).localeCompare(t(b.destinationKey)));
 
   const filteredSchedule = busSchedule.filter(
-    (route) => route.destination === selectedDestination
+    (route) => route.destinationKey === selectedDestinationKey
   );
+  
+  const selectedDestination = destinations.find(d => d.destinationKey === selectedDestinationKey);
 
   return (
     <>
@@ -61,16 +63,16 @@ export function BusSchedule() {
                 {t('to')}
               </label>
               <Select
-                onValueChange={setSelectedDestination}
-                value={selectedDestination}
+                onValueChange={setSelectedDestinationKey}
+                value={selectedDestinationKey}
               >
                 <SelectTrigger id="to-destination" className="w-full mt-1">
                   <SelectValue placeholder={t('select_destination')} />
                 </SelectTrigger>
                 <SelectContent>
                   {destinations.map((destination) => (
-                    <SelectItem key={destination} value={destination}>
-                      {destination}
+                    <SelectItem key={destination.destinationKey} value={destination.destinationKey}>
+                      {t(destination.destinationKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -79,12 +81,13 @@ export function BusSchedule() {
           </div>
         </CardHeader>
       </Card>
-      {selectedDestination && filteredSchedule.length > 0 && (
+      {selectedDestinationKey && filteredSchedule.length > 0 && (
         <Card className="mt-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bus className="w-6 h-6 text-primary" />
-              {t('bus_timings_for')} {selectedDestination}
+              {t('bus_timings_for')}{' '}
+              {selectedDestination ? t(selectedDestination.destinationKey) : ''}
             </CardTitle>
           </CardHeader>
           <CardContent>
