@@ -16,10 +16,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 function DestinationsPage() {
   const { t } = useI18n();
   const router = useRouter();
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const destinations = [
     ...new Map(busSchedule.map((item) => [item.destinationKey, item])).values(),
@@ -27,7 +30,12 @@ function DestinationsPage() {
 
   const handleDestinationChange = (destinationKey: string) => {
     if (destinationKey) {
-      router.push(`/schedule/${destinationKey}`);
+      setIsAnimating(true);
+      setTimeout(() => {
+        router.push(`/schedule/${destinationKey}`);
+        // Reset animation state after navigation for a clean back-navigation experience
+        setTimeout(() => setIsAnimating(false), 500); 
+      }, 800); // Duration of the animation
     }
   };
 
@@ -42,7 +50,12 @@ function DestinationsPage() {
         </div>
 
         <div className="max-w-2xl mx-auto mb-12 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-            <Card className="p-6 shadow-lg bg-black/30 border-white/20">
+            <Card className="p-6 shadow-lg bg-black/30 border-white/20 relative overflow-hidden">
+                <Bus className={cn(
+                    "w-8 h-8 text-primary absolute top-1/2 -translate-y-1/2 left-0 opacity-0",
+                    isAnimating && "animate-drive-across"
+                  )}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-white/80 flex items-center">

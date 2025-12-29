@@ -104,7 +104,7 @@
   .animate-drive-bus {
     animation: drive-bus 15s linear infinite;
   }
-  
+
   @keyframes animated-gradient {
     0% {
       background-position: 0% 50%;
@@ -130,5 +130,20 @@
 
   .animate-fade-in-up {
     animation: fade-in-up 0.6s ease-out forwards;
+  }
+
+  @keyframes drive-across {
+    0% {
+      left: 15%;
+      opacity: 1;
+    }
+    100% {
+      left: 65%;
+      opacity: 1;
+    }
+  }
+
+  .animate-drive-across {
+    animation: drive-across 0.8s ease-in-out forwards;
   }
 }
