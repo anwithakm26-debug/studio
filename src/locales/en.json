@@ -64,5 +64,9 @@
   "dolpady": "Dolpady",
   "delampady": "Delampady",
   "welcome_to": "Welcome to",
-  "smart_companion": "Your smart companion for navigating Puttur's bus network."
+  "smart_companion": "Your smart companion for navigating Puttur's bus network.",
+  "view_times": "View Times",
+  "choose_another_destination": "Choose Another Destination",
+  "route_not_found": "Route Not Found",
+  "could_not_find_route": "We couldn't find schedule information for this route."
 }

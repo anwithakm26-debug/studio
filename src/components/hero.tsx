@@ -1,18 +1,12 @@
 "use client";
 import React from "react";
 import { useI18n } from "@/context/i18n";
-import { ArrowDown, Bus } from "lucide-react";
+import { ArrowRight, Bus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export function Hero() {
   const { t } = useI18n();
-
-  const scrollToSchedule = () => {
-    const scheduleElement = document.getElementById("schedule");
-    if (scheduleElement) {
-      scheduleElement.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   return (
     <section className="relative w-full h-[80vh] flex items-center justify-center overflow-hidden">
@@ -45,8 +39,10 @@ export function Hero() {
             </p>
           </div>
           <div className="animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
-            <Button size="lg" onClick={scrollToSchedule} className="bg-white text-primary hover:bg-white/90 shadow-2xl transform hover:scale-105 transition-transform">
-              {t('plan_your_trip')} <ArrowDown className="ml-2 h-5 w-5" />
+            <Button size="lg" asChild className="bg-white text-primary hover:bg-white/90 shadow-2xl transform hover:scale-105 transition-transform">
+              <Link href="/destinations">
+                {t('plan_your_trip')} <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
             </Button>
           </div>
         </div>
