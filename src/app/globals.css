@@ -146,4 +146,20 @@
   .animate-drive-across {
     animation: drive-across 0.8s ease-in-out forwards;
   }
+  
+  @keyframes dance {
+    0%, 100% {
+      transform: rotate(0deg) translateY(0);
+    }
+    25% {
+      transform: rotate(-5deg) translateY(-5px);
+    }
+    75% {
+      transform: rotate(5deg) translateY(-5px);
+    }
+  }
+
+  .animate-dance {
+    animation: dance 1s ease-in-out infinite;
+  }
 }
