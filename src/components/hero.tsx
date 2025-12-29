@@ -1,10 +1,8 @@
 "use client";
 import React from "react";
-import Image from "next/image";
 import { useI18n } from "@/context/i18n";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Bus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import placeholderImages from '@/lib/placeholder-images.json';
 
 export function Hero() {
   const { t } = useI18n();
@@ -18,15 +16,20 @@ export function Hero() {
 
   return (
     <section className="relative w-full h-[80vh] flex items-center justify-center overflow-hidden">
-      <Image
-        src={placeholderImages.hero.src}
-        alt={placeholderImages.hero.alt}
-        fill
-        className="object-cover"
-        data-ai-hint={placeholderImages.hero.hint}
-        priority
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-yellow-400 via-red-500 to-pink-500"
+        style={{
+          backgroundSize: '200% 200%',
+          animation: 'animated-gradient 15s ease infinite',
+        }}
       />
-      <div className="absolute inset-0 bg-black/50" />
+      <div className="absolute inset-0 bg-black/30" />
+
+      <div className="absolute bottom-20 w-full overflow-hidden">
+        <div className="animate-drive-bus">
+          <Bus className="w-24 h-24 text-white/50" />
+        </div>
+      </div>
 
       <div className="relative z-10 container mx-auto px-4 w-full text-center">
         <div className="max-w-4xl mx-auto">
