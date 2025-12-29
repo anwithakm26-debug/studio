@@ -32,25 +32,25 @@ function DestinationsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-background-gradient">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8">
         <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl animate-fade-in-up">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl animate-fade-in-up drop-shadow-lg">
                 {t('select_destination')}
             </h1>
         </div>
 
         <div className="max-w-2xl mx-auto mb-12 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-            <Card className="p-6 shadow-lg border-2 border-primary/20">
+            <Card className="p-6 shadow-lg bg-black/30 border-white/20">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 flex items-center">
+                        <label className="text-sm font-medium text-white/80 flex items-center">
                             <MapPin className="w-4 h-4 mr-2 text-primary"/>
                             {t('from')}
                         </label>
                         <Select value="puttur" disabled>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full bg-white/10 border-white/20 text-white">
                                 <SelectValue placeholder={t('puttur')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -59,12 +59,12 @@ function DestinationsPage() {
                         </Select>
                     </div>
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 flex items-center">
+                        <label className="text-sm font-medium text-white/80 flex items-center">
                             <Bus className="w-4 h-4 mr-2 text-primary"/>
                              {t('to')}
                         </label>
                         <Select onValueChange={handleDestinationChange}>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full bg-white/10 border-white/20 text-white">
                                 <SelectValue placeholder={t('select_destination')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -85,8 +85,8 @@ function DestinationsPage() {
           {destinations.map((destination, index) => (
             <div key={destination.destinationKey} className="animate-fade-in-up" style={{animationDelay: `${0.3 + index * 0.05}s`}}>
               <Link href={`/schedule/${destination.destinationKey}`} passHref>
-                <Card className="p-6 h-full flex flex-col justify-between hover:shadow-xl hover:border-primary transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group">
-                  <CardTitle className="text-xl font-semibold text-card-foreground">
+                <Card className="p-6 h-full flex flex-col justify-between hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer group bg-black/30 border-white/20">
+                  <CardTitle className="text-xl font-semibold text-white">
                     {t(destination.destinationKey)}
                   </CardTitle>
                   <div className="flex items-center justify-end text-primary mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
