@@ -1,9 +1,9 @@
 {
   "hero": {
-    "src": "https://picsum.photos/seed/travel/1200/800",
+    "src": "https://www.kbuses.in/images/boy-with-bus-ticket.png",
     "width": 1200,
     "height": 800,
-    "alt": "A person waiting for a bus.",
-    "hint": "boy waiting"
+    "alt": "A boy holding a bus ticket",
+    "hint": "boy ticket"
   }
 }

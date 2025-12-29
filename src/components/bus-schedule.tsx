@@ -36,9 +36,9 @@ export function BusSchedule() {
 
   return (
     <>
-      <Card>
+      <Card className="bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle>{t('plan_your_trip')}</CardTitle>
+          <CardTitle className="text-card-foreground">{t('plan_your_trip')}</CardTitle>
           <div className="flex flex-col sm:flex-row items-center gap-4 mt-4">
             <div className="w-full sm:w-1/3">
               <label
@@ -82,9 +82,9 @@ export function BusSchedule() {
         </CardHeader>
       </Card>
       {selectedDestinationKey && filteredSchedule.length > 0 && (
-        <Card className="mt-4">
+        <Card className="mt-4 bg-card/80 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-card-foreground">
               <Bus className="w-6 h-6 text-primary" />
               {t('bus_timings_for')}{' '}
               {selectedDestination ? t(selectedDestination.destinationKey) : ''}
