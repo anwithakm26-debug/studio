@@ -1,9 +1,9 @@
 {
   "hero": {
-    "src": "https://www.kbuses.in/images/boy-with-bus-ticket.png",
+    "src": "https://picsum.photos/seed/bus-travel/1200/800",
     "width": 1200,
     "height": 800,
-    "alt": "A boy holding a bus ticket",
-    "hint": "boy ticket"
+    "alt": "A scenic view of a bus traveling on a road through mountains.",
+    "hint": "bus travel"
   }
 }
