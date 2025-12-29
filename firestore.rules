@@ -1,0 +1,205 @@
+/**
+ * This ruleset enforces a security model for the PutturBusFinder application,
+ * balancing public data access with strict user-specific and role-based permissions.
+ *
+ * Core Philosophy:
+ * The security model is built on three pillars:
+ * 1. User Ownership: User-specific data (profiles, favorites, notifications) is
+ *    strictly confined to the authenticated owner of that data.
+ * 2. Role-Based Access Control (RBAC): A separate `/roles_admin` collection grants
+ *    elevated administrative privileges. An admin can view all user data and
+ *    manage shared resources like bus routes and complaints.
+ * 3. Public Readability: Core application data like bus routes and bus information
+ *    is publicly readable to all users, including those not signed in, but can
+ *    only be modified by administrators.
+ *
+ * Data Structure:
+ * - /users/{userId}/*: All personal user data is nested here. Access is controlled
+ *   by matching the `userId` in the path with the authenticated user's UID.
+ * - /bus_routes, /buses: Top-level collections for public data.
+ * - /complaints: A top-level collection where documents contain a denormalized
+ *   `userId` to allow access by both the creator and any admin.
+ * - /roles_admin: A locked-down, system-level collection. The existence of a
+ *   document here grants a user admin rights throughout the database.
+ *
+ * Key Security Decisions:
+ * - Admin Listing of Complaints: Admins are explicitly granted `list` access to the
+ *   `/complaints` collection to power the admin panel, while regular users cannot list them.
+ * - Disallowing User Enumeration: The ability to `list` the top-level `/users`
+ *   collection is disabled to protect user privacy.
+ * - Server-Side Management: The `/roles_admin` collection is made inaccessible from
+ *   the client to prevent tampering. Roles must be assigned out-of-band (e.g., via the
+ *   Firebase Console or a trusted server environment).
+ *
+ * Denormalization for Authorization:
+ * - To ensure fast and secure authorization checks, the `userId` is denormalized
+ *   onto each `Complaint` document. This allows a rule on `/complaints/{complaintId}`
+ *   to check for ownership (`resource.data.userId == request.auth.uid`) without needing
+ *   a slow and costly `get()` call to another collection.
+ *
+ * Structural Segregation:
+ * - The ruleset clearly separates private user data (e.g., `/users/{userId}/favorites`)
+ *   from globally accessible data (`/bus_routes`) and shared-but-secured data
+ *   (`/complaints`), ensuring that permissions for one type of data do not inadvertently
+ *   affect another.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for reusable logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    // Checks if the authenticated user has an admin role document.
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Rules for user profile documents. A user can create, view, and
+     *              update their own profile. Admins can view any user's profile for
+     *              support purposes but cannot modify it.
+     * @path        /users/{userId}
+     * @allow       (create) A new user with UID 'user_abc' creating their own profile at /users/user_abc.
+     * @deny        (update) User 'user_xyz' trying to update the profile of 'user_abc'.
+     * @principle   Restricts access to a user's own data tree and enforces self-creation.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for bus route information. This data is public for anyone
+     *              to read, facilitating the core app functionality. Only admins
+     *              can create, update, or delete bus routes.
+     * @path        /bus_routes/{busRouteId}
+     * @allow       (get) An unauthenticated user reading a specific bus route document.
+     * @deny        (create) A regular authenticated user trying to add a new bus route.
+     * @principle   Public read access with role-based write restrictions (Admin-Only).
+     */
+    match /bus_routes/{busRouteId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Rules for individual bus information. Like routes, this data is
+     *              publicly readable. All write operations are restricted to admins.
+     * @path        /buses/{busId}
+     * @allow       (list) Any user, signed-in or not, listing all available buses.
+     * @deny        (update) A non-admin user trying to change a bus number.
+     * @principle   Public read access with role-based write restrictions (Admin-Only).
+     */
+    match /buses/{busId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Rules for a user's favorite routes. A user has full control
+     *              over their own favorites. Admins can view them for debugging.
+     * @path        /users/{userId}/favorites/{favoriteId}
+     * @allow       (create) User 'user_abc' adding a new favorite in their own subcollection.
+     * @deny        (list) User 'user_xyz' trying to list the favorites of 'user_abc'.
+     * @principle   Enforces strict document ownership within a user's private data tree.
+     */
+    match /users/{userId}/favorites/{favoriteId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for user complaints. A signed-in user can create a complaint.
+     *              The owner or an admin can read, update, or delete it. Only admins
+     *              can list all complaints for the admin panel.
+     * @path        /complaints/{complaintId}
+     * @allow       (list) An admin listing all documents in the /complaints collection.
+     * @deny        (list) A regular user trying to list all complaints.
+     * @principle   Denormalized ownership (`userId` field) allows shared access between the document owner and admins.
+     */
+    match /complaints/{complaintId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid)) && isExistingDoc() && request.resource.data.userId == resource.data.userId;
+      allow delete: if (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid)) && isExistingDoc();
+    }
+
+    /**
+     * @description Rules for administrator profiles. Only other admins can view these
+     *              profiles. An admin can only manage their own document.
+     * @path        /admins/{adminId}
+     * @allow       (get) An admin viewing another admin's profile.
+     * @deny        (update) An admin trying to update another admin's profile.
+     * @principle   Role-based access for both reads and writes.
+     */
+    match /admins/{adminId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(adminId) && isAdmin();
+      allow update: if isExistingOwner(adminId) && isAdmin();
+      allow delete: if isExistingOwner(adminId) && isAdmin();
+    }
+
+    /**
+     * @description Rules for user notifications. A user can read and delete their
+     *              own notifications. Creation is handled by a backend process,
+     *              so client creation is denied. Admins can view for support.
+     * @path        /users/{userId}/notifications/{notificationId}
+     * @allow       (delete) User 'user_abc' deleting one of their own notifications.
+     * @deny        (create) Any user trying to create a notification for themselves.
+     * @principle   Restricts client-side writes for data intended to be system-generated.
+     */
+    match /users/{userId}/notifications/{notificationId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId);
+      allow create: if false;
+      allow update: if false;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description This collection is the source of truth for admin privileges.
+     *              It is locked down from ALL client-side access to prevent users
+     *              from viewing the admin list or escalating their own privileges.
+     * @path        /roles_admin/{userId}
+     * @allow       (get) No request is ever allowed.
+     * @deny        (get) Any user, including admins, trying to read from this collection.
+     * @principle   Secures the role-based access control system by making the role definitions inaccessible from the client.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

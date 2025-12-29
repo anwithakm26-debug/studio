@@ -1,0 +1,376 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the PutturBusFinder application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    },
+    "BusRoute": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusRoute",
+      "type": "object",
+      "description": "Represents a bus route in Puttur.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the bus route entity."
+        },
+        "routeName": {
+          "type": "string",
+          "description": "Name of the bus route."
+        },
+        "origin": {
+          "type": "string",
+          "description": "Origin location of the bus route."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destination location of the bus route."
+        },
+        "stops": {
+          "type": "array",
+          "description": "List of stops along the bus route.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "routeName",
+        "origin",
+        "destination"
+      ]
+    },
+    "Bus": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Bus",
+      "type": "object",
+      "description": "Represents a bus operating on a specific route.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the bus entity."
+        },
+        "busNumber": {
+          "type": "string",
+          "description": "The number of the bus."
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. (Relationship: BusRoute 1:N Bus)"
+        },
+        "operator": {
+          "type": "string",
+          "description": "The bus operator (e.g. KSRTC)."
+        }
+      },
+      "required": [
+        "id",
+        "busNumber",
+        "busRouteId",
+        "operator"
+      ]
+    },
+    "FavoriteRoute": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FavoriteRoute",
+      "type": "object",
+      "description": "Represents a user's favorite bus route.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the favorite route entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N FavoriteRoute)"
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. (Relationship: BusRoute 1:N FavoriteRoute)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "busRouteId"
+      ]
+    },
+    "Complaint": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Complaint",
+      "type": "object",
+      "description": "Represents a user complaint.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the complaint entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Complaint)"
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. (Relationship: BusRoute 1:N Complaint)"
+        },
+        "complaintText": {
+          "type": "string",
+          "description": "Text content of the complaint."
+        },
+        "complaintDate": {
+          "type": "string",
+          "description": "Date and time when the complaint was lodged.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the complaint (e.g., Open, In Progress, Resolved)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "busRouteId",
+        "complaintText",
+        "complaintDate",
+        "status"
+      ]
+    },
+    "Admin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Admin",
+      "type": "object",
+      "description": "Represents an administrator of the PutturBusFinder application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the admin entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the administrator.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification for a user about a specific bus route.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. (Relationship: BusRoute 1:N Notification)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the notification message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the notification was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "busRouteId",
+        "message",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Accessible only by the user and admins.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/bus_routes/{busRouteId}",
+        "definition": {
+          "entityName": "BusRoute",
+          "schema": {
+            "$ref": "#/backend/entities/BusRoute"
+          },
+          "description": "Stores information about bus routes. Publicly readable.",
+          "params": [
+            {
+              "name": "busRouteId",
+              "description": "The unique identifier of the bus route."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/buses/{busId}",
+        "definition": {
+          "entityName": "Bus",
+          "schema": {
+            "$ref": "#/backend/entities/Bus"
+          },
+          "description": "Stores information about buses. Publicly readable.",
+          "params": [
+            {
+              "name": "busId",
+              "description": "The unique identifier of the bus."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/favorites/{favoriteId}",
+        "definition": {
+          "entityName": "FavoriteRoute",
+          "schema": {
+            "$ref": "#/backend/entities/FavoriteRoute"
+          },
+          "description": "Stores user's favorite bus routes. Only accessible by the user and admins.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "favoriteId",
+              "description": "The unique identifier of the favorite route."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/complaints/{complaintId}",
+        "definition": {
+          "entityName": "Complaint",
+          "schema": {
+            "$ref": "#/backend/entities/Complaint"
+          },
+          "description": "Stores user complaints. Includes denormalized 'userId' for authorization independence. Accessible by admins and the user who created the complaint.",
+          "params": [
+            {
+              "name": "complaintId",
+              "description": "The unique identifier of the complaint."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admins/{adminId}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "Stores admin profiles. Accessible only by admins.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique identifier of the admin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for users. Only accessible by the user and admins.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique identifier of the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates if a user has admin rights. Existence of document grants admin privileges. No content required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who is an admin."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the PutturBusFinder application, focusing on security, scalability, and clarity. It incorporates the principles of Authorization Independence, Structural Segregation, and Access Modeling.\n\n**Authorization Independence:**\nAuthorization independence is achieved by denormalizing authorization data.  Specifically, the `Complaint` collection includes the `userId` of the user who created the complaint. This allows security rules to validate access based solely on the data present in the document, without needing to perform expensive and limiting `get()` operations to parent documents. This facilitates atomic operations and improves security rule debuggability. The `Admin` collection is used to manage access for admins, using the 'Existence over Content' principle; the mere presence of a document under `/roles_admin/{uid}` grants admin privileges.\n\n**Structural Segregation:**\nStructural segregation is implemented by separating data with different access control requirements into distinct collections. For example, user data is stored under `/users/{userId}`, providing private access. Admin-specific data and roles are stored under `/roles_admin` and `/admins`, ensuring only authorized admins can access them.\n\n**Access Modeling:**\nPath-based ownership is used for user-specific data such as `FavoriteRoute` and `Notification` stored under `/users/{userId}/favorites/{favoriteId}` and `/users/{userId}/notifications/{notificationId}` respectively.  Collaborative data patterns are not explicitly used in this app.\n\n**QAPs (Rules are not Filters):**\nThe structure supports secure `list` operations. For instance, listing complaints is restricted to admins (via the `/roles_admin/{uid}` check). User specific lists like `FavoriteRoute` and `Notification` is restricted via `/users/{userId}` path. The admins collection also supports the QAP principle as any reads to the list are restricted based on user existence.\n\n**Admin Credentials:**\nNote that while the `Admin` entity is defined, the storage of admin credentials (username/password) is NOT handled within this Firestore structure. Firebase Authentication should be used to manage admin user accounts and authentication. The presence of an admin document is what grants elevated permissions in the database rules, not the credentials themselves."
+  }
+}
