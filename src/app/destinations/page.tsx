@@ -7,14 +7,29 @@ import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { busSchedule } from "@/lib/data";
 import { Card, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Bus, MapPin } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useRouter } from "next/navigation";
 
 function DestinationsPage() {
   const { t } = useI18n();
+  const router = useRouter();
 
   const destinations = [
     ...new Map(busSchedule.map((item) => [item.destinationKey, item])).values(),
   ].sort((a, b) => t(a.destinationKey).localeCompare(t(b.destinationKey)));
+
+  const handleDestinationChange = (destinationKey: string) => {
+    if (destinationKey) {
+      router.push(`/schedule/${destinationKey}`);
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
@@ -24,10 +39,47 @@ function DestinationsPage() {
             <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl animate-fade-in-up">
                 {t('select_destination')}
             </h1>
-            <p className="mt-4 text-lg text-gray-600 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-                {t('from')} <span className="font-semibold text-primary">{t('puttur')}</span>
-            </p>
         </div>
+
+        <div className="max-w-2xl mx-auto mb-12 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
+            <Card className="p-6 shadow-lg border-2 border-primary/20">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 flex items-center">
+                            <MapPin className="w-4 h-4 mr-2 text-primary"/>
+                            {t('from')}
+                        </label>
+                        <Select value="puttur" disabled>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder={t('puttur')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="puttur">{t('puttur')}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700 flex items-center">
+                            <Bus className="w-4 h-4 mr-2 text-primary"/>
+                             {t('to')}
+                        </label>
+                        <Select onValueChange={handleDestinationChange}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder={t('select_destination')} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {destinations.map((destination) => (
+                                    <SelectItem key={destination.destinationKey} value={destination.destinationKey}>
+                                        {t(destination.destinationKey)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            </Card>
+        </div>
+
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {destinations.map((destination, index) => (
