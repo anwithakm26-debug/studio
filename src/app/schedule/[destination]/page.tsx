@@ -7,9 +7,10 @@ import { I18nProvider, useI18n } from "@/context/i18n";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { busSchedule, BusRoute } from "@/lib/data";
 import { Card } from "@/components/ui/card";
-import { Clock, Bus, Info, PersonStanding } from "lucide-react";
+import { Clock, Bus, Info } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { DancingMan } from "@/components/icons/dancing-man";
 
 function SchedulePage() {
   const params = useParams();
@@ -32,7 +33,7 @@ function SchedulePage() {
                   {t('bus_timings_for')}{' '}
                   <span className="text-primary">{t(routeInfo.destinationKey)}</span>
                 </h1>
-                <PersonStanding className="w-12 h-12 text-white animate-dance" />
+                <DancingMan className="w-16 h-16 text-white animate-dance" />
               </div>
               <p className="mt-4 text-lg text-white/80 animate-fade-in-up drop-shadow-md" style={{animationDelay: '0.2s'}}>
                 {t('from')} <span className="font-semibold text-primary">{t('puttur')}</span>
