@@ -25,7 +25,7 @@ export function DancingMan(props: SVGProps<SVGSVGElement>) {
       
       {/* Legs */}
       <path d="M12 13l-3 5" stroke="#32CD32" strokeWidth="3" />
-      <path dM12 13l3 5" stroke="#32CD32" strokeWidth="3" />
+      <path d="M12 13l3 5" stroke="#32CD32" strokeWidth="3" />
     </svg>
   );
 }
