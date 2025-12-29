@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
+import { LanguageSwitcher } from './language-switcher';
 
 export function Header() {
   return (
@@ -10,7 +11,7 @@ export function Header() {
             <Logo />
           </Link>
         </div>
-        {/* Can add nav items or theme switcher here later */}
+        <LanguageSwitcher />
       </div>
     </header>
   );

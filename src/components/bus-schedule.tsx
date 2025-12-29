@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useI18n } from "@/context/i18n";
 
 export function BusSchedule() {
   const [selectedDestination, setSelectedDestination] = useState<string>("");
+  const { t } = useI18n();
 
   const destinations = [
     ...new Set(busSchedule.map((route) => route.destination)),
@@ -34,18 +36,18 @@ export function BusSchedule() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Plan Your Trip</CardTitle>
+          <CardTitle>{t('plan_your_trip')}</CardTitle>
           <div className="flex flex-col sm:flex-row items-center gap-4 mt-4">
             <div className="w-full sm:w-1/3">
               <label
                 htmlFor="from-puttur"
                 className="text-sm font-medium text-muted-foreground"
               >
-                From
+                {t('from')}
               </label>
               <Input
                 id="from-puttur"
-                value="Puttur"
+                value={t('puttur')}
                 disabled
                 className="mt-1"
               />
@@ -56,14 +58,14 @@ export function BusSchedule() {
                 htmlFor="to-destination"
                 className="text-sm font-medium text-muted-foreground"
               >
-                To
+                {t('to')}
               </label>
               <Select
                 onValueChange={setSelectedDestination}
                 value={selectedDestination}
               >
                 <SelectTrigger id="to-destination" className="w-full mt-1">
-                  <SelectValue placeholder="Select a destination" />
+                  <SelectValue placeholder={t('select_destination')} />
                 </SelectTrigger>
                 <SelectContent>
                   {destinations.map((destination) => (
@@ -82,7 +84,7 @@ export function BusSchedule() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bus className="w-6 h-6 text-primary" />
-              Bus Timings for {selectedDestination}
+              {t('bus_timings_for')} {selectedDestination}
             </CardTitle>
           </CardHeader>
           <CardContent>
